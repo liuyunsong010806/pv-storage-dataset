@@ -1,0 +1,87 @@
+{
+  "dataset_info": {
+    "train_days": 20,
+    "test_days": 30,
+    "time_steps_per_day": 96,
+    "train_seed": 42,
+    "test_seed": 2024,
+    "algorithm_seeds": [
+      42,
+      123,
+      456,
+      789,
+      2024
+    ],
+    "time_resolution_minutes": 15,
+    "generation_time": "2026-07-09T16:58:49.174799"
+  },
+  "pv_generation": {
+    "capacity_kW": 1500,
+    "formula_daytime": "PV(t) = PV_capacity * sin(\u03c0 * (hour - 6) / 12) * weather_factor + N(0, 80)",
+    "formula_night": "PV(t) = 0",
+    "weather_factor": "30% probability: U(0.6, 0.9), otherwise 1.0",
+    "random_distribution": "Normal(mean=0, std=80)",
+    "time_range_daytime": "6:00 - 18:00",
+    "constraints": "[0, PV_capacity]"
+  },
+  "load_demand": {
+    "base_load_kW": 600,
+    "peak_hours": "8:00-11:00, 18:00-22:00",
+    "peak_factor": 1.8,
+    "flat_hours": "12:00-16:00",
+    "flat_factor": 0.7,
+    "valley_hours": "Other periods",
+    "valley_factor": 0.5,
+    "formula": "Load(t) = base_load * time_factor + N(0, 100)",
+    "random_distribution": "Normal(mean=0, std=100)",
+    "constraints": "[300, 1500]",
+    "peak_load_kW": 1300
+  },
+  "tou_pricing": {
+    "source": "Zhejiang Province 2025 Industrial/Commercial TOU Policy",
+    "critical_peak_price": 1.242712,
+    "critical_peak_hours": "9:00-11:00, 15:00-17:00",
+    "peak_price": 1.129738,
+    "peak_hours": "8:00-9:00, 17:00-23:00",
+    "flat_price": 0.753159,
+    "flat_hours": "13:00-15:00, 23:00-24:00",
+    "valley_price": 0.2862,
+    "valley_hours": "0:00-8:00, 11:00-13:00",
+    "sell_price_formula": "sell_price(t) = max(mechanism_floor, max(min_price, sell_base * (1 + N(0, 0.1))))"
+  },
+  "spot_pricing": {
+    "base_price": 0.6,
+    "volatility": 0.3,
+    "seasonality": 0.4,
+    "day_ahead_formula": "day_ahead(t) = base_price * [1 + seasonality * (sin(\u03c0*(hour-8)/16) + 1)/2]",
+    "real_time_formula": "real_time(t) = max(0.1, day_ahead(t) + N(0, volatility * day_ahead(t)))"
+  },
+  "contract_parameters": {
+    "daily_quantity_kwh": 1000,
+    "price_cny_kwh": 0.753159,
+    "source": "Equal to TOU flat price"
+  },
+  "system_parameters": {
+    "storage_capacity_kwh": 1000,
+    "storage_power_kW": 500,
+    "charge_efficiency": 0.95,
+    "discharge_efficiency": 0.95,
+    "soc_min": 0.2,
+    "soc_max": 0.9,
+    "transformer_capacity_kVA": 1250,
+    "capacity_price_cny_kW_month": 48,
+    "transformer_price_cny_kVA_month": 30
+  },
+  "algorithm_parameters": {
+    "gamma": 0.99,
+    "tau": 0.005,
+    "learning_rate": 0.0003,
+    "alpha": 0.2,
+    "batch_size": 512,
+    "hidden_dim": 256,
+    "replay_buffer_size": 1000000,
+    "target_entropy": -3.0,
+    "n_train_days": 20,
+    "n_test_days": 30
+  }
+}
